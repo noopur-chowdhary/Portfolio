@@ -13,7 +13,7 @@
     "FastAPI",
     "Streamlit"
   ],
-  "repo_url": null,
+  "repo_url": "https://github.com/noopur-chowdhary/ReadNext",
   "order": 1,
   "card_metrics": [
     {
@@ -100,7 +100,7 @@
               "label": "Load a frozen snapshot, rank unseen titles and handle cold starts."
             }
           ],
-          "text": "The sparse user–item matrix motivated a two-stage retrieval and ranking system rather than scoring every book for every reader."
+          "text": "The sparse user\u2013item matrix motivated a two-stage retrieval and ranking system rather than scoring every book for every reader."
         },
         {
           "title": "Model development",
@@ -186,10 +186,10 @@
       ]
     }
   ],
-  "source_note": "Source: ReadNext notebooks 01–09 and local inference verification. All figures are recorded experiment results.",
+  "source_note": "Source: ReadNext notebooks 01\u201309 and local inference verification. All figures are recorded experiment results.",
   "featured": true,
   "published": true,
-  "dashboard_url": null,
+  "dashboard_url": "https://readnext-dashboard.streamlit.app/",
   "live_demo_url": null,
   "artwork": "readnext",
   "thumbnail": "/images/readnext-library.png",
@@ -201,7 +201,7 @@
       "champion": true
     },
     {
-      "name": "Item–item cosine CF",
+      "name": "Item\u2013item cosine CF",
       "role": "Collaborative candidate retrieval"
     },
     {
