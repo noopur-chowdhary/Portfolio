@@ -1,0 +1,15 @@
+{
+  "name": "Noopur Chowdhary",
+  "tagline": "Building intelligent systems.",
+  "headline": "Data Science & Machine Learning",
+  "university": "UC San Diego",
+  "intro": "I build and study machine learning systems, from data and experimentation to evaluation and deployment. My professional background spans cloud platforms, enterprise software and computer networking.",
+  "journey": [
+    {"organization": "UC San Diego", "role": "Master's in Data Science (in progress)"},
+    {"organization": "ServiceNow", "role": "Technical Support Engineering"},
+    {"organization": "Ericsson", "role": "Network Engineering & Software Development"}
+  ],
+  "interests": ["Recommendation systems", "Applied machine learning", "Distributed ML systems", "Computer vision"],
+  "github_url": null,
+  "linkedin_url": null
+}

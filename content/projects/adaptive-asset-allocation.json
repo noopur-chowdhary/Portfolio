@@ -1,0 +1,20 @@
+{
+  "slug": "adaptive-asset-allocation",
+  "title": "Adaptive Asset Allocation",
+  "category": "Time series and ML",
+  "subtitle": "Market-regime detection and portfolio research",
+  "summary": "A research project exploring unsupervised market-regime detection, time-series validation and walk-forward evaluation of multi-asset allocation strategies.",
+  "artwork": "allocation",
+  "stack": [
+    "Python",
+    "Hidden Markov models",
+    "Backtesting"
+  ],
+  "order": 4,
+  "featured": true,
+  "published": true,
+  "status": "case-study-draft",
+  "repo_url": null,
+  "dashboard_url": null,
+  "live_demo_url": null
+}

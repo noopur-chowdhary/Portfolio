@@ -1,0 +1,212 @@
+{
+  "slug": "readnext",
+  "title": "ReadNext",
+  "category": "Recommender systems",
+  "subtitle": "Personalized book recommendations",
+  "summary": "ReadNext recommends books a reader might add to their Goodreads shelf next, based on books they have already added.",
+  "stack": [
+    "Python",
+    "LightGBM",
+    "SciPy",
+    "scikit-learn",
+    "Pandas",
+    "FastAPI",
+    "Streamlit"
+  ],
+  "repo_url": null,
+  "order": 1,
+  "card_metrics": [
+    {
+      "label": "Interactions",
+      "value": "2.73M"
+    },
+    {
+      "label": "Recall@10",
+      "value": "19.90%"
+    },
+    {
+      "label": "NDCG@10",
+      "value": "0.14492"
+    }
+  ],
+  "hero_metrics": [
+    {
+      "label": "Unique shelf additions",
+      "value": "2.73M",
+      "help": "2,734,350 distinct reader-book pairs"
+    },
+    {
+      "label": "Final Recall@10",
+      "value": "19.90%",
+      "delta": "+12.42% relative",
+      "help": "Versus recent popularity on eligible final holdout readers"
+    },
+    {
+      "label": "Final NDCG@10",
+      "value": "0.14492",
+      "delta": "+4.41% relative",
+      "help": "Versus recent popularity on the same final holdout"
+    },
+    {
+      "label": "Catalogue coverage@10",
+      "value": "16.19%",
+      "help": "5,675 out of 35,049 training-plus-validation books"
+    }
+  ],
+  "tabs": [
+    {
+      "name": "Case study",
+      "sections": [
+        {
+          "title": "Data & problem formulation",
+          "text": "Using the Goodreads Poetry subset, ReadNext learns to rank books a reader has not yet added to their shelf. The target is a future shelf addition, not a rating or evidence of reading completion.",
+          "metrics": [
+            {
+              "label": "Readers",
+              "value": "377,799"
+            },
+            {
+              "label": "Books",
+              "value": "36,514"
+            },
+            {
+              "label": "Interaction sparsity",
+              "value": "99.98%"
+            }
+          ],
+          "note": "A chronological 70/15/15 train, validation and test split prevents future interactions from entering historical features. The final test begins on December 29, 2016 (UTC)."
+        },
+        {
+          "title": "ML pipeline",
+          "steps": [
+            {
+              "title": "Ingest & validate",
+              "label": "Parse Goodreads data, deduplicate and audit timestamps."
+            },
+            {
+              "title": "Build features",
+              "label": "Compute 23 point-in-time reader, book and retrieval features."
+            },
+            {
+              "title": "Retrieve",
+              "label": "Sparse item cosine and recent popularity; fuse candidate ranks with RRF."
+            },
+            {
+              "title": "Rank",
+              "label": "Train and tune LightGBM LambdaMART on grouped candidates."
+            },
+            {
+              "title": "Serve",
+              "label": "Load a frozen snapshot, rank unseen titles and handle cold starts."
+            }
+          ],
+          "text": "The sparse user–item matrix motivated a two-stage retrieval and ranking system rather than scoring every book for every reader."
+        },
+        {
+          "title": "Model development",
+          "text": "Popularity baselines, item cosine, Jaccard, truncated SVD and rank fusion were evaluated before supervised ranking. Adaptive RRF reached 0.07914 validation NDCG@10, while the initial sampled LambdaMART achieved only 0.05455. Using full candidate groups and tuning the ranker improved NDCG@10 to 0.08977, a 13.43% relative gain over adaptive RRF. The model was selected on validation, not test."
+        },
+        {
+          "title": "Final holdout results",
+          "text": "The selected LambdaMART model was frozen and evaluated on 64,903 eligible readers. It improved Recall@10 and NDCG@10 over recent popularity, while recommending a much wider range of titles.",
+          "chart": {
+            "kind": "model_comparison",
+            "metrics": [
+              "NDCG@10",
+              "Recall@10",
+              "Hit rate@10",
+              "Coverage@10"
+            ],
+            "default_metric": "NDCG@10",
+            "rows": [
+              {
+                "model": "Optimized LambdaMART",
+                "NDCG@10": 0.14492,
+                "Recall@10": 0.19902,
+                "Hit rate@10": 0.36829,
+                "Coverage@10": 0.16192
+              },
+              {
+                "model": "Recent popularity",
+                "NDCG@10": 0.1388,
+                "Recall@10": 0.17703,
+                "Hit rate@10": 0.32485,
+                "Coverage@10": 0.00128
+              },
+              {
+                "model": "Adaptive RRF",
+                "NDCG@10": 0.10308,
+                "Recall@10": 0.14138,
+                "Hit rate@10": 0.27429,
+                "Coverage@10": 0.15147
+              },
+              {
+                "model": "RRF pop 50%",
+                "NDCG@10": 0.10296,
+                "Recall@10": 0.13957,
+                "Hit rate@10": 0.27734,
+                "Coverage@10": 0.15433
+              },
+              {
+                "model": "Item cosine",
+                "NDCG@10": 0.06817,
+                "Recall@10": 0.09334,
+                "Hit rate@10": 0.2009,
+                "Coverage@10": 0.33596
+              }
+            ],
+            "highlight": "Optimized LambdaMART",
+            "presentation": "table"
+          },
+          "note": "Macro-averaged ranking metrics across warm readers and books (63.15% of final-window targets were eligible). The paired 95% bootstrap interval for the NDCG@10 gain over recent popularity was +0.00506 to +0.00708."
+        },
+        {
+          "title": "Serving & verification",
+          "text": "Research notebooks were refactored into reusable Python modules and a FastAPI service. Known readers use the trained ranker; new readers with selected books use adaptive RRF; requests without preferences use recent popularity.",
+          "metrics": [
+            {
+              "label": "Warm catalogue",
+              "value": "35,049"
+            },
+            {
+              "label": "Ranking parity",
+              "value": "100/100"
+            },
+            {
+              "label": "Local p95 engine latency",
+              "value": "0.688 ms"
+            }
+          ],
+          "note": "Artifact integrity and API checks passed locally. The latency is a local verification measurement, not a production or load-test benchmark."
+        },
+        {
+          "title": "Limitations",
+          "text": "Evaluation excludes cold readers and cold books. The historical poetry catalogue can contain multiple editions, and shelf additions are only an implicit preference signal. Popularity led on NDCG@10 for single-book histories. Offline ranking improvements do not establish online engagement."
+        }
+      ]
+    }
+  ],
+  "source_note": "Source: ReadNext notebooks 01–09 and local inference verification. All figures are recorded experiment results.",
+  "featured": true,
+  "published": true,
+  "dashboard_url": null,
+  "live_demo_url": null,
+  "artwork": "readnext",
+  "thumbnail": "/images/readnext-library.png",
+  "thumbnail_alt": "A humanoid robot librarian in a green cardigan handing a book to a visitor across a wooden counter in a spacious library",
+  "models_and_methods": [
+    {
+      "name": "Optimized LambdaMART",
+      "role": "Final learning-to-rank model",
+      "champion": true
+    },
+    {
+      "name": "Item–item cosine CF",
+      "role": "Collaborative candidate retrieval"
+    },
+    {
+      "name": "Adaptive RRF",
+      "role": "Hybrid rank fusion and seeded fallback"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "slug": "productpulse",
+  "title": "ProductPulse",
+  "category": "Product analytics",
+  "subtitle": "Behavioral prediction and experimentation",
+  "summary": "A product analytics project focused on customer behavior, purchase prediction, A/B testing and uplift modeling using retail and experimentation data.",
+  "artwork": "product",
+  "stack": [
+    "Python",
+    "Pandas",
+    "scikit-learn"
+  ],
+  "order": 2,
+  "featured": true,
+  "published": true,
+  "status": "case-study-draft",
+  "repo_url": null,
+  "dashboard_url": null,
+  "live_demo_url": null
+}

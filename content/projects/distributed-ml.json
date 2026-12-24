@@ -1,0 +1,20 @@
+{
+  "slug": "distributed-ml",
+  "title": "Distributed ML",
+  "category": "ML systems",
+  "subtitle": "Ranking, retrieval and distributed inference",
+  "summary": "An ML systems project exploring user-item ranking and scalable inference, with evaluation of recommendation quality and serving performance.",
+  "artwork": "distributed",
+  "stack": [
+    "Python",
+    "Ranking",
+    "Distributed inference"
+  ],
+  "order": 3,
+  "featured": true,
+  "published": true,
+  "status": "case-study-draft",
+  "repo_url": null,
+  "dashboard_url": null,
+  "live_demo_url": null
+}

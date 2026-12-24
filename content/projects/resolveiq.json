@@ -1,0 +1,20 @@
+{
+  "slug": "resolveiq",
+  "title": "ResolveIQ",
+  "category": "Enterprise intelligence",
+  "subtitle": "Operational clustering and anomaly detection",
+  "summary": "An enterprise support intelligence project studying operational data, ticket behavior, clustering and anomalous patterns to understand service performance.",
+  "artwork": "resolve",
+  "stack": [
+    "Python",
+    "EDA",
+    "Unsupervised learning"
+  ],
+  "order": 5,
+  "featured": true,
+  "published": true,
+  "status": "case-study-draft",
+  "repo_url": null,
+  "dashboard_url": null,
+  "live_demo_url": null
+}

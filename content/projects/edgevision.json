@@ -1,0 +1,20 @@
+{
+  "slug": "edgevision",
+  "title": "EdgeVision",
+  "category": "Computer vision",
+  "subtitle": "Real-time perception and efficient ML inference",
+  "summary": "An edge ML project focused on real-time visual perception, model optimization and deployment-oriented inference benchmarking.",
+  "artwork": "vision",
+  "stack": [
+    "Computer vision",
+    "Edge inference",
+    "Model optimization"
+  ],
+  "order": 6,
+  "featured": true,
+  "published": true,
+  "status": "case-study-draft",
+  "repo_url": null,
+  "dashboard_url": null,
+  "live_demo_url": null
+}
