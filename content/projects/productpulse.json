@@ -1,20 +1,290 @@
 {
   "slug": "productpulse",
   "title": "ProductPulse",
-  "category": "Product analytics",
-  "subtitle": "Behavioral prediction and experimentation",
-  "summary": "A product analytics project focused on customer behavior, purchase prediction, A/B testing and uplift modeling using retail and experimentation data.",
+  "category": "Product Analytics · Supervised Learning · Causal Inference",
+  "subtitle": "Customer behavior, experimentation and targeting",
+  "card_description": "Understand customer behavior and what drives conversion.",
+  "card_tags": [
+    "Funnel Analysis",
+    "Purchase Propensity",
+    "Repeat Purchase",
+    "A/B Testing",
+    "Uplift Modeling",
+    "Retention Analysis"
+  ],
+  "card_assets": [
+    "Logistic Regression",
+    "HistGradientBoosting",
+    "T-Learner"
+  ],
+  "motivation": "Product teams need to understand where customers drop out, whether a product change improves retention, and which customers are most likely to respond to an intervention.",
+  "summary": "ProductPulse combines behavioral analytics, customer purchase prediction, randomized experimentation and treatment-effect ranking in one decision-support platform. Four independent public datasets demonstrate complementary analytical capabilities.",
   "artwork": "product",
+  "status": "case-study",
+  "published": true,
+  "featured": true,
+  "order": 3,
+  "models_and_methods": [
+    {
+      "name": "Logistic Regression",
+      "role": "Purchase and repeat-purchase propensity baseline; treatment/control uplift models"
+    },
+    {
+      "name": "HistGradientBoosting",
+      "role": "Nonlinear propensity and uplift models"
+    },
+    {
+      "name": "A/B testing",
+      "role": "Randomized retention experiment with chi-square, Welch and Mann–Whitney tests"
+    },
+    {
+      "name": "T-Learner",
+      "role": "Estimate conversion under treatment and control"
+    },
+    {
+      "name": "Lift & Qini",
+      "role": "Evaluate ranking effectiveness and causal uplift"
+    }
+  ],
   "stack": [
     "Python",
-    "Pandas",
-    "scikit-learn"
+    "pandas",
+    "NumPy",
+    "SciPy",
+    "scikit-learn",
+    "FastAPI",
+    "Docker",
+    "pytest"
   ],
-  "order": 2,
-  "featured": true,
-  "published": true,
-  "status": "case-study-draft",
-  "repo_url": null,
-  "dashboard_url": null,
-  "live_demo_url": null
+  "hero_metrics": [
+    {
+      "label": "Independent datasets",
+      "value": "4",
+      "help": "Behavior, transactions and experiments"
+    },
+    {
+      "label": "Behavioral events",
+      "value": "2.76M",
+      "help": "Retailrocket"
+    },
+    {
+      "label": "Clean retail rows",
+      "value": "1.01M",
+      "help": "Online Retail II"
+    },
+    {
+      "label": "Uplift sample",
+      "value": "40K",
+      "help": "Criteo canonical verification run"
+    }
+  ],
+  "tabs": [
+    {
+      "name": "Project Deep Dive",
+      "sections": [
+        {
+          "title": "Data and analytical questions",
+          "text": "Each dataset is analyzed as an independent module with a common results format and API.",
+          "table": {
+            "columns": [
+              "Dataset",
+              "Product question",
+              "Analysis"
+            ],
+            "rows": [
+              [
+                "Retailrocket",
+                "Where do users drop out? Who is likely to transact next?",
+                "Behavioral funnel and 7-day purchase propensity"
+              ],
+              [
+                "Online Retail II",
+                "Which customers purchase again?",
+                "Customer and revenue analytics, 60-day repeat-purchase propensity"
+              ],
+              [
+                "Cookie Cats",
+                "Does moving the game gate improve retention?",
+                "Randomized A/B experiment"
+              ],
+              [
+                "Criteo",
+                "Who is most responsive to an intervention?",
+                "Individual treatment-uplift ranking"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Machine learning pipeline",
+          "steps": [
+            {
+              "title": "Ingestion",
+              "label": "Clean and validate independent public datasets"
+            },
+            {
+              "title": "Feature engineering",
+              "label": "Temporal behavioral features or pre-treatment covariates"
+            },
+            {
+              "title": "Modeling",
+              "label": "Propensity, randomized testing and uplift"
+            },
+            {
+              "title": "Evaluation",
+              "label": "Temporal holdouts, lift and Qini"
+            },
+            {
+              "title": "Serving",
+              "label": "Reproducible results → FastAPI → dashboard integration"
+            }
+          ]
+        },
+        {
+          "title": "Retailrocket · Purchase propensity",
+          "text": "Intended use: rank visitors by their probability of transacting within seven days. The model uses a 21-day behavioral lookback, a 7-day recent-activity window, and a chronological 60/20/20 split. HistGradientBoosting was selected by validation PR-AUC for the imbalanced target.",
+          "table": {
+            "columns": [
+              "Metric",
+              "Validation",
+              "Test"
+            ],
+            "rows": [
+              [
+                "ROC-AUC",
+                "0.8595",
+                "0.8622"
+              ],
+              [
+                "PR-AUC",
+                "0.0646",
+                "0.1406"
+              ],
+              [
+                "F1",
+                "0.1699",
+                "0.2418"
+              ],
+              [
+                "Lift @ top 1%",
+                "40.00×",
+                "47.10×"
+              ],
+              [
+                "Lift @ top 5%",
+                "12.19×",
+                "12.90×"
+              ],
+              [
+                "Lift @ top 10%",
+                "6.71×",
+                "7.17×"
+              ]
+            ]
+          },
+          "note": "The top 1% of ranked visitors captured roughly 47% of observed future purchasers in the test set. The behavioral funnel also showed 2.686% viewer-to-cart and 0.835% viewer-to-transaction conversion."
+        },
+        {
+          "title": "Cookie Cats · Randomized A/B experiment",
+          "text": "The experiment compares two game-gate placements (gate_30 and gate_40) using day-1 and day-7 retention. Retention differences are evaluated with chi-square tests.",
+          "table": {
+            "columns": [
+              "Metric",
+              "Gate 30",
+              "Gate 40",
+              "Gate 40 − Gate 30",
+              "p-value"
+            ],
+            "rows": [
+              [
+                "Day-1 retention",
+                "44.82%",
+                "44.23%",
+                "−0.59 pp",
+                "0.0755"
+              ],
+              [
+                "Day-7 retention",
+                "19.02%",
+                "18.20%",
+                "−0.82 pp",
+                "0.0016"
+              ]
+            ]
+          },
+          "note": "Product decision: retain gate_30 based on the day-7 result. The day-1 result does not meet the same evidence threshold."
+        },
+        {
+          "title": "Online Retail II · Customer analytics",
+          "text": "The project measures repeat buying, customer value and market revenue concentration. The repeat-purchase models use a 180-day purchase history, a 30-day recent window and a future 60-day target, with chronological evaluation.",
+          "metrics": [
+            {
+              "label": "Identified customers",
+              "value": "5,878"
+            },
+            {
+              "label": "Repeat buyers",
+              "value": "4,255"
+            },
+            {
+              "label": "Repeat-buyer rate",
+              "value": "72.39%"
+            },
+            {
+              "label": "Median orders per customer",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "title": "Criteo · Causal uplift targeting",
+          "text": "Treatment and control T-learners estimate which users are more likely to convert because of treatment. The canonical verification run uses 30,000 training and 10,000 test observations; model selection uses validation Qini.",
+          "table": {
+            "columns": [
+              "Targeted population",
+              "Observed uplift"
+            ],
+            "rows": [
+              [
+                "Top 1%",
+                "−4.295 pp"
+              ],
+              [
+                "Top 5%",
+                "+0.998 pp"
+              ],
+              [
+                "Top 10%",
+                "+1.072 pp"
+              ],
+              [
+                "Top 20%",
+                "+0.409 pp"
+              ],
+              [
+                "Full test population",
+                "+0.160 pp"
+              ]
+            ]
+          },
+          "note": "The top-1% estimate includes only 100 test observations and is noisy. These are observed test-set effects at targeting depths; the table is not evidence of statistically significant improvement at every cutoff."
+        },
+        {
+          "title": "Engineering and reproducibility",
+          "bullets": [
+            "Python analytics and ML package with independent cleaning, feature, evaluation and decision modules.",
+            "CSV, Parquet and JSON result artifacts form the stable interface between the research pipelines and FastAPI.",
+            "The saved result artifacts and API provide the foundation for the interactive dashboard.",
+            "Pytest and FastAPI TestClient contract tests check the result fields; Docker packaging supports reproducible execution.",
+            "Temporal validation protects against leakage, and validation-based model selection keeps test evaluation separate."
+          ]
+        }
+      ]
+    }
+  ],
+  "repo_url": "https://github.com/noopur-chowdhary/ProductAnalytics",
+  "dashboard_url": "https://product-analytics-virid.vercel.app",
+  "live_demo_url": null,
+  "thumbnail": "/images/productpulse.png",
+  "thumbnail_alt": "Customer browsing products on a tablet, with a teal visualization of the customer conversion journey"
 }

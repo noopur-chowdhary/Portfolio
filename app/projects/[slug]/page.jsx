@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {project,projects,externalUrl,streamlitUrl,readnextIntegrations} from "../../../lib/content.mjs";
+import {project,projects,externalUrl,streamlitUrl,readnextIntegrations,adaptiveIntegrations} from "../../../lib/content.mjs";
 import CaseStudy from "../../../components/CaseStudy";
+import ProductPulseProject from "../../../components/ProductPulseProject";
+import AdaptiveProject from "../../../components/AdaptiveProject";
 
 export function generateStaticParams(){return projects().map(p=>({slug:p.slug}))}
 export async function generateMetadata({params}){
@@ -17,14 +19,16 @@ function Results({metrics,heading="Final evaluation"}){
 export default async function ProjectPage({params}){
   const {slug}=await params,p=project(slug);if(!p)notFound();
   const repo=externalUrl(p.repo_url),dashboard=streamlitUrl(p.dashboard_url),demo=externalUrl(p.live_demo_url);
-  const readnext=p.slug==="readnext",hasMetrics=p.hero_metrics?.length>0;
-  const integrations=readnext?readnextIntegrations(p):[];
-  return <main id="main" className={"wrap detail-page"+(readnext?" readnext-page":"")}>
+  const readnext=p.slug==="readnext",adaptive=p.slug==="adaptive-asset-allocation",hasMetrics=p.hero_metrics?.length>0;
+  const integrations=readnext?readnextIntegrations(p):adaptive?adaptiveIntegrations(p):[];
+  if(adaptive)return <AdaptiveProject project={p} integrations={integrations} repo={repo} repoIcon={<GitHubIcon/>}/>;
+  if(p.slug==="productpulse")return <ProductPulseProject project={p} repo={repo} repoIcon={<GitHubIcon/>} dashboard={externalUrl(p.dashboard_url)}/>;
+  return <main id="main" className={"wrap detail-page"+(readnext?" readnext-page":adaptive?" adaptive-page":"")}>
     <Link href="/projects" className="back-link">← All projects</Link>
     <section className="detail-hero">
       <div className="detail-intro"><p className="eyebrow">{p.category}</p><h1>{p.title}</h1>
         <p className="detail-subtitle">{p.subtitle}</p><p className="project-summary">{p.summary}</p>
-        {readnext?<div className="readnext-tooling">
+        {(readnext||adaptive)?<div className="readnext-tooling">
           <div className="tooling-row">
             <span className="tooling-label">Models &amp; methods</span>
             <div className="tags">{p.models_and_methods?.map(m=><span key={m.name} className={m.champion?"champion-tag":undefined} title={m.role}>{m.name}</span>)}</div>
@@ -34,17 +38,17 @@ export default async function ProjectPage({params}){
             <div className="tags">{p.stack?.map(s=><span key={s}>{s}</span>)}</div>
           </div>
         </div>:<div className="tags">{p.stack?.map(s=><span key={s}>{s}</span>)}</div>}
-        {(repo||(!readnext&&(dashboard||demo)))&&<div className="detail-actions">
+        {(repo||(!readnext&&!adaptive&&(dashboard||demo)))&&<div className="detail-actions">
           {repo&&<a className="outline-button" href={repo} target="_blank" rel="noreferrer"><GitHubIcon/> GitHub repository</a>}
-          {!readnext&&dashboard&&<a className="outline-button" href="#dashboard">Interactive results</a>}
-          {!readnext&&demo&&<a className="outline-button" href={demo} target="_blank" rel="noreferrer">Live demo</a>}
+          {!readnext&&!adaptive&&dashboard&&<a className="outline-button" href="#dashboard">Interactive results</a>}
+          {!readnext&&!adaptive&&demo&&<a className="outline-button" href={demo} target="_blank" rel="noreferrer">Live demo</a>}
         </div>}
       </div>
-      {readnext&&p.thumbnail?<div className="readnext-cover"><img src={p.thumbnail} alt={p.thumbnail_alt||""} fetchPriority="high"/></div>:hasMetrics?<Results metrics={p.hero_metrics}/>:<div className="draft-notice"><h2>Case study in preparation</h2><p>The project overview is available. Evaluation results, methodology and repository links will be added after review.</p></div>}
+      {(readnext||adaptive)&&p.thumbnail?<div className={readnext?"readnext-cover":"adaptive-cover"}><img src={p.thumbnail} alt={p.thumbnail_alt||""} fetchPriority="high"/></div>:hasMetrics?<Results metrics={p.hero_metrics}/>:<div className="draft-notice"><h2>Case study in preparation</h2><p>The project overview is available. Evaluation results, methodology and repository links will be added after review.</p></div>}
     </section>
-    {readnext&&hasMetrics&&<Results metrics={p.hero_metrics} heading="Project at a glance"/>}
+    {(readnext||adaptive)&&hasMetrics&&<Results metrics={p.hero_metrics} heading={adaptive?"Historical backtest · 2019–2026":"Project at a glance"}/>}
     {p.tabs?.length>0&&<CaseStudy project={p} integrations={integrations}/>}
-    {!readnext&&dashboard&&<section id="dashboard" className="case-section dashboard-section"><h2>Interactive evaluation dashboard</h2>
+    {!readnext&&!adaptive&&dashboard&&<section id="dashboard" className="case-section dashboard-section"><h2>Interactive evaluation dashboard</h2>
       <a className="outline-button" href={externalUrl(p.dashboard_url)} target="_blank" rel="noreferrer">Open dashboard in a new tab</a>
       <iframe className="dashboard-frame" title={p.title+" evaluation dashboard"} src={dashboard} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen"/>
     </section>}
