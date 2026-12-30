@@ -11,8 +11,8 @@
     "Model optimization"
   ],
   "order": 6,
-  "featured": true,
-  "published": true,
+  "featured": false,
+  "published": false,
   "status": "case-study-draft",
   "repo_url": null,
   "dashboard_url": null,

@@ -11,8 +11,8 @@
     "Distributed inference"
   ],
   "order": 3,
-  "featured": true,
-  "published": true,
+  "featured": false,
+  "published": false,
   "status": "case-study-draft",
   "repo_url": null,
   "dashboard_url": null,

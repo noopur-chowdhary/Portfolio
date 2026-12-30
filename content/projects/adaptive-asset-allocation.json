@@ -1,20 +1,255 @@
 {
   "slug": "adaptive-asset-allocation",
   "title": "Adaptive Asset Allocation",
-  "category": "Time series and ML",
-  "subtitle": "Market-regime detection and portfolio research",
-  "summary": "A research project exploring unsupervised market-regime detection, time-series validation and walk-forward evaluation of multi-asset allocation strategies.",
+  "category": "Unsupervised Learning · Time Series Analysis",
+  "subtitle": "Market regime detection & dynamic asset allocation",
+  "summary": "A Gaussian Hidden Markov Model learns six market regimes from historical data, and a rule-based policy translates the inferred regime into portfolio weights.",
   "artwork": "allocation",
   "stack": [
     "Python",
-    "Hidden Markov models",
-    "Backtesting"
+    "hmmlearn",
+    "Pandas",
+    "NumPy",
+    "scikit-learn",
+    "FastAPI",
+    "Docker"
   ],
-  "order": 4,
+  "order": 2,
   "featured": true,
   "published": true,
-  "status": "case-study-draft",
-  "repo_url": null,
+  "status": "case-study",
+  "repo_url": "https://github.com/noopur-chowdhary/Market-Regime-Detection-Dynamic-Multi-Asset-Portfolio-Allocation/tree/main",
   "dashboard_url": null,
-  "live_demo_url": null
+  "live_demo_url": null,
+  "card_metrics": [],
+  "hero_metrics": [
+    {
+      "label": "Net CAGR",
+      "value": "12.08%",
+      "help": "Historical backtest: 2019-01-02 to 2026-09-08.",
+      "benchmark": "vs. 10.10% static 60/40",
+      "delta": "+1.98 pp"
+    },
+    {
+      "label": "Annualized volatility",
+      "value": "10.78%",
+      "help": "Historical backtest: 2019-01-02 to 2026-09-08.",
+      "benchmark": "vs. 12.50% static 60/40",
+      "delta": "−1.72 pp"
+    },
+    {
+      "label": "Sharpe ratio",
+      "value": "1.11",
+      "help": "Historical backtest: 2019-01-02 to 2026-09-08.",
+      "benchmark": "vs. 0.83 static 60/40",
+      "delta": "+0.28"
+    },
+    {
+      "label": "Maximum drawdown",
+      "value": "−20.22%",
+      "help": "Historical backtest: 2019-01-02 to 2026-09-08.",
+      "benchmark": "vs. −27.24% static 60/40",
+      "delta": "7.02 pp smaller"
+    }
+  ],
+  "tabs": [
+    {
+      "name": "Project Deep Dive",
+      "sections": [
+        {
+          "title": "Data collection & feature engineering",
+          "text": "The Python data pipeline downloads market and macroeconomic histories and converts them into a chronological feature matrix for the HMM.",
+          "note": "Historical observations are standardized using the training window only. Data providers may revise historical observations.",
+          "bullets": [
+            "Yahoo Finance — ETF price histories for the five allocation assets and additional ETFs used to measure relative performance.",
+            "FRED (Federal Reserve Economic Data) — U.S. 2-year and 10-year Treasury yields and lagged CPI inflation.",
+            "Feature engineering — 16 market features (returns, momentum, volatility, correlation and relative returns) and 5 macroeconomic features (yields, yield spread, yield change and lagged year-over-year inflation).",
+            "Assets covered — U.S. stocks (SPY) · high-yield corporate bonds (HYG) · long-term U.S. Treasury bonds (TLT) · gold (GLD) · commodities (DBC)."
+          ]
+        },
+        {
+          "title": "ML pipeline",
+          "steps": [
+            {
+              "title": "Ingest & engineer",
+              "label": "Construct causal momentum, volatility, cross-asset and macro features."
+            },
+            {
+              "title": "Fit HMM",
+              "label": "Refit the scaler and Gaussian HMM quarterly using historical data."
+            },
+            {
+              "title": "Interpret states",
+              "label": "Map latent state profiles to semantic economic regimes."
+            },
+            {
+              "title": "Allocate",
+              "label": "Use regime-specific weights, one-day execution lag and transaction costs."
+            },
+            {
+              "title": "Validate & serve",
+              "label": "Evaluate benchmarks and robustness; expose saved artifacts through FastAPI."
+            }
+          ]
+        },
+        {
+          "title": "Historical backtest results",
+          "text": "SPY achieved a higher CAGR than the regime strategy, while equal weight had lower volatility and a smaller drawdown, with a slightly higher Sharpe ratio.",
+          "table": {
+            "columns": [
+              "Strategy",
+              "Total return",
+              "CAGR",
+              "Ann. volatility",
+              "Sharpe",
+              "Max drawdown"
+            ],
+            "rows": [
+              [
+                "Regime strategy — net",
+                "139.62%",
+                "12.08%",
+                "10.78%",
+                "1.11",
+                "−20.22%"
+              ],
+              [
+                "SPY buy & hold",
+                "242.60%",
+                "17.43%",
+                "19.29%",
+                "0.93",
+                "−33.72%"
+              ],
+              [
+                "Static 60/40",
+                "109.06%",
+                "10.10%",
+                "12.50%",
+                "0.83",
+                "−27.24%"
+              ],
+              [
+                "Equal weight",
+                "120.83%",
+                "10.89%",
+                "9.53%",
+                "1.13",
+                "−16.58%"
+              ]
+            ]
+          },
+          "note": "Simulated historical performance."
+        },
+        {
+          "title": "Robustness analysis",
+          "text": "A single historical backtest may hide periods of weak performance. To assess the consistency of the strategy, its performance was evaluated across rolling 3-year and 5-year investment periods, historical market stress periods, and block-bootstrap comparisons. The table shows the percentage of rolling historical periods in which the regime-based strategy performed better than the static 60/40 portfolio on each measure.",
+          "table": {
+            "columns": [
+              "Performance measure",
+              "3-year periods",
+              "5-year periods"
+            ],
+            "rows": [
+              [
+                "Higher annualized return (CAGR)",
+                "78.6%",
+                "90.6%"
+              ],
+              [
+                "Lower volatility",
+                "100.0%",
+                "100.0%"
+              ],
+              [
+                "Higher Sharpe ratio",
+                "92.9%",
+                "100.0%"
+              ],
+              [
+                "Smaller maximum drawdown",
+                "96.4%",
+                "100.0%"
+              ]
+            ]
+          },
+          "note": "The strategy had lower volatility across all evaluated rolling periods and frequently improved risk-adjusted performance against the 60/40 benchmark. Overlapping periods describe historical evidence rather than future performance."
+        },
+        {
+          "title": "Pipeline validation",
+          "text": "11 out of 11 automated audit checks passed. These checks validate the correctness of the ML and portfolio allocation pipeline.",
+          "table": {
+            "columns": [
+              "Area",
+              "Validation checks"
+            ],
+            "rows": [
+              [
+                "Model",
+                "Historical-only training and valid regime mapping"
+              ],
+              [
+                "Portfolio allocation",
+                "Weights sum to one, long-only constraints and allocation policy constraints"
+              ],
+              [
+                "Backtesting",
+                "One-day execution lag, net return consistency and saved performance metric consistency"
+              ],
+              [
+                "Data integrity",
+                "Complete signal schema, no missing signal values and quarterly regime schedule coverage"
+              ]
+            ]
+          },
+          "note": "These pipeline integrity checks are distinct from software unit and integration tests."
+        },
+        {
+          "title": "Software engineering & deployment",
+          "text": "The research notebooks were converted into a reusable Python package, with separate modules for data ingestion, feature engineering, regime detection, portfolio allocation and backtesting.",
+          "bullets": [
+            "Unit testing — Validates individual components, including feature calculations, regime detection, portfolio weights and performance metrics.",
+            "Integration testing — Validates how components work together across the ML pipeline.",
+            "FastAPI — Serves detected market regimes, portfolio allocations and historical performance results.",
+            "Docker — Packages the application and its dependencies for reproducible deployment."
+          ]
+        }
+      ]
+    }
+  ],
+  "source_note": "Historical evaluation and benchmark results are documented in the project GitHub repository.",
+  "card_description": "Detecting market shifts. Adapting investments.",
+  "card_tags": [
+    "Gaussian HMM",
+    "Regime Detection"
+  ],
+  "card_assets": [
+    "Equities",
+    "Corporate Credit",
+    "Treasuries",
+    "Gold",
+    "Commodities"
+  ],
+  "thumbnail": "/images/adaptive-asset-allocation.png",
+  "thumbnail_alt": "Market and macro data feed a Gaussian HMM for regime detection and allocation across SPY, HYG, TLT, GLD and DBC.",
+  "models_and_methods": [
+    {
+      "name": "Gaussian HMM",
+      "role": "Unsupervised discovery of latent market regimes"
+    },
+    {
+      "name": "Walk-forward validation",
+      "role": "Quarterly historical-only training and causal time-series evaluation"
+    },
+    {
+      "name": "Regime-based allocation",
+      "role": "Interpretable regime-specific portfolio policy"
+    }
+  ],
+  "dataset_summary": "Historical ETF prices from Yahoo Finance, and Treasury yields and inflation from FRED. The Python pipeline builds 21 market and macroeconomic features.",
+  "backtest": {
+    "heading": "Walk-forward historical backtest · 2019–2026",
+    "description": "A simulation of portfolio performance from January 2, 2019 to September 8, 2026. For each evaluation quarter, the scaler and HMM are fit on earlier data only; the allocation uses a one-day execution lag and includes transaction costs."
+  },
+  "motivation": "Stocks, bonds, gold and commodities respond differently to growth, inflation and market crises. This project explores whether recognizing changing market conditions can help a portfolio adapt its mix of investments rather than maintain fixed weights."
 }

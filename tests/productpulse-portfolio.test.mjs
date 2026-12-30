@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {existsSync,readFileSync} from "node:fs";
+import {project,projects,featuredProjects} from "../lib/content.mjs";
+test("ProductPulse is the third named portfolio project with a real deep dive",()=>{
+  const p=project("productpulse");
+  assert.ok(p);
+  assert.deepEqual(featuredProjects().map(x=>x.slug).slice(0,3),["readnext","adaptive-asset-allocation","productpulse"]);
+  assert.ok(projects().some(x=>x.slug===p.slug));
+  assert.equal(p.tabs[0].name,"Project Deep Dive");
+  assert.ok(!p.card_metrics?.length);
+  assert.equal(p.category,"Product Analytics · Supervised Learning · Causal Inference");
+  assert.deepEqual(p.card_tags,["Funnel Analysis","Purchase Propensity","Repeat Purchase","A/B Testing","Uplift Modeling","Retention Analysis"]);
+  assert.deepEqual(p.card_assets,["Logistic Regression","HistGradientBoosting","T-Learner"]);
+  assert.ok(!p.live_demo_url);
+  assert.match(p.thumbnail,/^\/images\/productpulse\.(png|jpg|jpeg|webp)$/);
+  const component=readFileSync("components/ProductPulseProject.jsx","utf8");
+  assert.match(component,/name:"Interactive Dashboard"/);
+  assert.doesNotMatch(component,/Live demo|Interactive Demo/i);
+  assert.match(readFileSync("app/globals.css","utf8"),/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.equal(p.hero_metrics[0].value,"4");
+  const sections=p.tabs[0].sections;
+  assert.equal(sections.find(x=>x.title.startsWith("Retailrocket ·")).table.rows.find(r=>r[0]==="Lift @ top 1%")[2],"47.10×");
+  assert.equal(sections.find(x=>x.title.startsWith("Cookie Cats ·")).table.rows[1][4],"0.0016");
+  assert.equal(sections.find(x=>x.title.startsWith("Criteo ·")).table.rows[2][1],"+1.072 pp");
+  if(p.thumbnail)assert.ok(existsSync("public"+p.thumbnail));
+  assert.match(readFileSync("app/projects/[slug]/page.jsx","utf8"),/p.slug==="productpulse"/);
+});

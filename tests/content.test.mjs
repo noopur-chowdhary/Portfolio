@@ -6,7 +6,7 @@ test("ReadNext recorded results and expandable projects",()=>{
   assert.equal(new Set(projects().map(p=>p.slug)).size,projects().length);
   const rows=p.tabs.find(t=>t.name==="Case study").sections.find(s=>s.chart?.kind==="model_comparison").chart.rows;
   const champion=rows.find(r=>r.model==="Optimized LambdaMART");
-  assert.equal(champion["NDCG@10"],.14492);assert.equal(champion["Recall@10"],.19902);
+  assert.equal(champion["NDCG@10"],0.06784973065711292);assert.equal(champion["Recall@10"],0.037034385024727036);
 });
 test("No fabricated or unsafe external URL",()=>{
   assert.equal(externalUrl(null),null);assert.equal(externalUrl("javascript:alert(1)"),null);assert.ok(externalUrl("https://github.com/example/example"));

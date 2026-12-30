@@ -45,6 +45,6 @@ export default function BioIntelligence(){
   <div className="bio-canvas-wrap" onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();state.current.pointer={x:((e.clientX-b.left)/b.width-.5)*2,y:((e.clientY-b.top)/b.height-.5)*2}}} onPointerLeave={()=>{state.current.pointer={x:0,y:0}}}>
    <canvas ref={canvas} role="img" aria-label="Conceptual animated illustration: a linear DNA sequence feeds a neural network whose representations branch to a rotating molecular ribbon, a gene regulatory graph and illustrative examples of observable traits: butterfly wing patterns, flower pigmentation and leaf shape. Not a biological prediction."/>
   </div>
-  <figcaption><span>Conceptual illustration</span><button type="button" className="scene-pause" onClick={toggle} aria-pressed={paused} aria-label={paused?"Resume biological animation":"Pause biological animation"}><span className={paused?"scene-icon scene-play":"scene-icon scene-stop"} aria-hidden="true"/> <span>{paused?"Resume":"Pause"}</span></button></figcaption>
+  <figcaption><button type="button" className="scene-pause" onClick={toggle} aria-pressed={paused} aria-label={paused?"Resume biological animation":"Pause biological animation"}><span className={paused?"scene-icon scene-play":"scene-icon scene-stop"} aria-hidden="true"/> <span>{paused?"Resume":"Pause"}</span></button></figcaption>
  </figure>;
 }

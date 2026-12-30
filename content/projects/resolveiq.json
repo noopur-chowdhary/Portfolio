@@ -11,8 +11,8 @@
     "Unsupervised learning"
   ],
   "order": 5,
-  "featured": true,
-  "published": true,
+  "featured": false,
+  "published": false,
   "status": "case-study-draft",
   "repo_url": null,
   "dashboard_url": null,

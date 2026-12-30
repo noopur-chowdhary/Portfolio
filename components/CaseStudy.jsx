@@ -30,7 +30,7 @@ function Chart({spec}){
   }
   return null;
 }
-function Section({section,compact=false}){
+export function Section({section,compact=false}){
   return <section className="case-section"><h3>{section.title}</h3>{section.metrics&&<MetricGrid items={section.metrics}/>}
     {section.text&&<p>{section.text}</p>}
     {section.steps&&<div className="pipeline">{section.steps.map((s,i)=><div key={s.title}>{!compact&&<span>{String(i+1).padStart(2,"0")}</span>}<strong>{s.title}</strong><small>{s.label}</small></div>)}</div>}
@@ -41,7 +41,7 @@ function Section({section,compact=false}){
     {section.note&&<p className="section-note">{section.note}</p>}
   </section>;
 }
-function IntegrationPanel({integration}){
+export function IntegrationPanel({integration}){
   const {name,url,embed,description,pending}=integration;
   return <section className="case-section integration-panel">
     <div className="integration-heading">
@@ -66,7 +66,7 @@ export default function CaseStudy({project,integrations=[]}){
     e.currentTarget.parentElement.querySelectorAll('[role="tab"]')[next]?.focus();
   }
   return <div className="case-study">
-    <div className="case-tabs" role="tablist" aria-label="Project sections">{tabs.map((t,i)=><button type="button" role="tab" tabIndex={i===active?0:-1} aria-selected={i===active} aria-controls={"case-panel-"+i} id={"case-tab-"+i} key={t.name} className={i===active?"active":""} onClick={()=>setActive(i)} onKeyDown={e=>handleKey(e,i)}>{t.name}</button>)}</div>
+    <div className="case-tabs" role="tablist" aria-label="Project sections">{tabs.map((t,i)=><button type="button" role="tab" tabIndex={i===active?0:-1} aria-selected={i===active} aria-controls={"case-panel-"+i} id={"case-tab-"+i} key={t.name} className={i===active?"active":""} onClick={()=>setActive(i)} onKeyDown={e=>handleKey(e,i)}>{t.name.toLowerCase()==="case study"?"Project Deep Dive":t.name}</button>)}</div>
     <div role="tabpanel" id={"case-panel-"+active} aria-labelledby={"case-tab-"+active} key={active}>{selected.id?<IntegrationPanel integration={selected}/>:selected.sections.map((s,i)=><Section key={i} section={s} compact={project.slug==="readnext"}/>)}</div>
   </div>;
 }

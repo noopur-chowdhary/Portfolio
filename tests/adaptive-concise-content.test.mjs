@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {project} from "../lib/content.mjs";
+test("Adaptive motivation, compact assets and one backtest section",()=>{
+  const p=project("adaptive-asset-allocation");
+  assert.match(p.motivation,/inflation/);
+  assert.match(p.motivation,/fixed/);
+  const sections=p.tabs[0].sections;
+  assert.ok(!sections.some(s=>s.title==="Portfolio universe"||s.table?.columns?.[0]==="ETF"));
+  const data=sections.find(s=>s.title==="Data collection & feature engineering");
+  const assets=data.bullets.filter(b=>b.startsWith("Assets covered"));
+  assert.equal(assets.length,1);
+  for(const x of ["SPY","HYG","TLT","GLD","DBC"])assert.ok(assets[0].includes(x));
+  assert.equal(sections.filter(s=>s.title==="Historical backtest results").length,1);
+  const code=readFileSync("components/AdaptiveProject.jsx","utf8");
+  assert.ok(code.indexOf("{p.motivation}")<code.indexOf("{p.summary}"));
+  assert.match(code,/<details className="adaptive-benchmark-details">/);
+  assert.match(code,/filter\(s=>s!==comparison\)/);
+});

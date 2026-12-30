@@ -1,14 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {bioLayout,makeMolecularRibbon,SEQUENCE} from "../lib/bio-scene.mjs";
-import {featuredProjects} from "../lib/content.mjs";
-test("Six unique featured projects with exactly one populated evaluation",()=>{
+import {featuredProjects,projects} from "../lib/content.mjs";
+test("Published projects in the intended order",()=>{
  const p=featuredProjects();
- assert.equal(p.length,6);assert.equal(new Set(p.map(x=>x.slug)).size,6);
- assert.ok(p.find(x=>x.slug==="readnext")?.card_metrics?.length);
- for(const draft of p.filter(x=>x.slug!=="readnext")){
-   assert.equal(draft.status,"case-study-draft");assert.equal(draft.card_metrics,undefined);assert.equal(draft.hero_metrics,undefined);
- }
+ assert.deepEqual(p.map(x=>x.slug).slice(0,3),["readnext","adaptive-asset-allocation","productpulse"]);
+ assert.deepEqual(projects().map(x=>x.slug).slice(0,3),["readnext","adaptive-asset-allocation","productpulse"]);
+ assert.ok(p.every(x=>x.hero_metrics?.length));
+ assert.ok(!p[1].card_metrics?.length);
+ assert.ok(p[1].card_tags.includes("Gaussian HMM"));
+ assert.equal(p[1].hero_metrics.find(x=>x.label==="Net CAGR").value,"12.08%");
 });
 test("Conceptual DNA scene contains a valid base string and finite 3D coordinates",()=>{
  assert.match(SEQUENCE,/^[ACGT]+$/);
