@@ -1104,3 +1104,18 @@ body:has(.adaptive-page) .site-footer a:hover{color:var(--cyan)}
   .feature-card[data-project="productpulse"] .feature-card-tags{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* END PRODUCTPULSE-GALLERY */
+
+/* Profile photo framing: retain the original image; crop only in the browser. */
+.portrait-photo {
+  position: relative;
+  overflow: hidden;
+}
+.portrait-photo img {
+  position: absolute;
+  display: block;
+  width: 225%;
+  height: auto;
+  max-width: none;
+  left: -58%;
+  top: -18%;
+}
