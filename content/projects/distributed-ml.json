@@ -1,20 +1,113 @@
 {
   "slug": "distributed-ml",
-  "title": "Distributed ML",
-  "category": "ML systems",
-  "subtitle": "Ranking, retrieval and distributed inference",
-  "summary": "An ML systems project exploring user-item ranking and scalable inference, with evaluation of recommendation quality and serving performance.",
+  "title": "Distributed ML Inference & Ranking",
+  "category": "ML Systems Engineering · Distributed Computing",
+  "subtitle": "End-to-end recommendation system built to simulate a production ML serving environment.",
+  "card_description": "End-to-end recommendation system built to simulate a production ML serving environment.",
+  "card_deployment": {"description": "Inference engine & Redis deployed on", "platform": "Microsoft Azure · Container Apps"},
+  "card_tags": ["Hybrid Retrieval", "Learning to Rank", "Distributed Inference", "Redis Caching", "Load Testing", "CI Pipeline"],
+  "card_assets": ["FastAPI", "Ray Serve", "Redis", "Docker", "Locust"],
+  "motivation": "A recommendation model is only one part of a working recommendation service. When many users request suggestions at once, the system must retrieve candidates, rank them and return results efficiently. This project explores how to connect these steps in a production-style serving environment.",
+  "summary": "An end-to-end Twitch streamer recommendation system with hybrid candidate retrieval, indexed serving-time features, a HistGradientBoosting ranker, Ray Serve request routing and replicas, Redis caching, containerization and load testing.",
+  "dataset_summary": "Twitch 100K historical user–streamer interactions. The model learns from recorded interaction history and recommends streamers; the gaming thumbnails in the illustration are conceptual.",
+  "thumbnail": "/images/distributed-ml.png",
+  "thumbnail_alt": "Twitch interaction dataset and offline training provide model artifacts to two Ray Serve inference replicas; user requests are routed to replicas with a shared Redis cache and top-K streamer recommendations.",
   "artwork": "distributed",
-  "stack": [
-    "Python",
-    "Ranking",
-    "Distributed inference"
-  ],
-  "order": 3,
-  "featured": false,
-  "published": false,
-  "status": "case-study-draft",
-  "repo_url": null,
+  "status": "case-study",
+  "published": true,
+  "featured": true,
+  "order": 4,
+  "repo_url": "https://github.com/noopur-chowdhary/distributed-ml-inference-ranking",
   "dashboard_url": null,
-  "live_demo_url": null
+  "live_demo_url": null,
+  "models_and_methods": [
+    {"name": "Hybrid retrieval", "role": "User history, SVD collaborative retrieval and popularity fallback"},
+    {"name": "Weighted RRF", "role": "Combine candidate rankings"},
+    {"name": "HistGradientBoosting", "role": "Selected ranking model"},
+    {"name": "Feature parity", "role": "Match the notebook and serving-time feature implementations"}
+  ],
+  "stack": ["Python", "pandas", "scikit-learn", "PyTorch", "FastAPI", "Ray Serve", "Redis", "Docker", "Locust", "GitHub Actions"],
+  "hero_metrics": [
+    {"label": "NDCG@10", "value": "0.9616", "help": "Ranking evaluation on the recorded candidate set"},
+    {"label": "Raw Recall@200", "value": "74.13%", "help": "Candidate retrieval, before the ranker"},
+    {"label": "Mean inference path", "value": "7.90 ms", "help": "Retrieval, feature construction and ranking; excludes HTTP overhead"},
+    {"label": "Peak tested throughput", "value": "150.68 req/s", "help": "Local CPU benchmark, two Ray Serve replicas"}
+  ],
+  "benchmark": {
+    "ranking": [
+      {"label": "ROC-AUC", "value": 0.9633},
+      {"label": "Average Precision", "value": 0.9262},
+      {"label": "MRR", "value": 0.9866},
+      {"label": "Recall@10", "value": 0.9405},
+      {"label": "NDCG@10", "value": 0.9616}
+    ],
+    "retrieval": [
+      {"label": "Raw Recall@200", "value": 0.7413},
+      {"label": "Catalog Recall@200", "value": 0.7787},
+      {"label": "Repeat Recall@200", "value": 0.9997},
+      {"label": "New-item Recall@200", "value": 0.4914},
+      {"label": "Catalog coverage", "value": 0.9510}
+    ],
+    "inference": [
+      {"label": "Candidate retrieval", "value": 0.48},
+      {"label": "36-feature construction", "value": 1.87},
+      {"label": "Ranking + Top-K", "value": 5.56}
+    ],
+    "total_inference_ms": 7.90,
+    "scaling": [
+      {"replicas": 1, "throughput": 106.96, "p50": 85.5, "p95": 120.0},
+      {"replicas": 2, "throughput": 150.68, "p50": 62.3, "p95": 89.2},
+      {"replicas": 4, "throughput": 138.99, "p50": 59.4, "p95": 83.5}
+    ],
+    "load": [
+      {"label": "Cache hit", "requests": 7058, "failures": 0, "p50": 4, "p95": 10, "p99": 28},
+      {"label": "Cache miss", "requests": 1464, "failures": 0, "p50": 21, "p95": 47, "p99": 160},
+      {"label": "Overall", "requests": 8522, "failures": 0, "p50": 5, "p95": 25, "p99": 69}
+    ],
+    "cache_hit_rate": 82.8
+  },
+  "tabs": [
+    {
+      "name": "Project Deep Dive",
+      "sections": [
+        {
+          "title": "Data & model development",
+          "text": "Historical Twitch interactions provide the user and streamer history for candidate generation and ranking. The offline development compares logistic regression, a neural ranker, a popularity baseline and HistGradientBoosting. HistGradientBoosting was selected for the serving pipeline.",
+          "bullets": ["Hybrid retrieval combines user history, SVD collaborative retrieval and popularity fallback using weighted reciprocal-rank fusion.", "The feature engine constructs 36 features for scoring candidate streamers.", "Ranking quality is measured on the recorded candidate set; candidate recall is measured separately to evaluate which items are retrieved."]
+        },
+        {
+          "title": "Production-style serving architecture",
+          "text": "The offline pipeline produces reusable model and retrieval artifacts. The online service loads those artifacts rather than retraining on every request. Ray Serve receives HTTP traffic and routes requests across FastAPI inference replicas; the Docker Compose configuration uses two replicas on one node.",
+          "steps": [
+            {"title": "Request routing", "label": "Ray Serve HTTP proxy"},
+            {"title": "Cache lookup", "label": "Shared Redis cache"},
+            {"title": "Retrieve", "label": "Hybrid candidate generation on a miss"},
+            {"title": "Construct features", "label": "36 indexed features"},
+            {"title": "Rank", "label": "HistGradientBoosting"},
+            {"title": "Respond", "label": "Top-K streamers"}
+          ],
+          "note": "Cache hits return stored recommendations. On a cache miss, retrieval, feature construction and ranking execute in the inference replica."
+        },
+        {
+          "title": "Performance engineering",
+          "bullets": [
+            "Indexed feature lookup reduced feature-construction latency by roughly 183× while preserving parity with the notebook implementation.",
+            "Replica scaling was benchmarked at 1, 2 and 4 replicas. Two replicas produced the highest throughput on the tested machine; four had lower HTTP tail latency.",
+            "Redis caching reduced latency for repeated requests under the tested Locust workload."
+          ],
+          "note": "The Interactive Dashboard separates model quality, retrieval coverage, inference-path latency, HTTP scaling and Dockerized load-test results."
+        },
+        {
+          "title": "Validation, containerization & CI",
+          "text": "The reusable Python modules separate retrieval, feature construction, ranking, inference, caching and the API. Docker Compose orchestrates Redis and the inference service. GitHub Actions runs source compilation, feature-parity validation, Docker Compose validation and Docker image builds on pushes and pull requests to main.",
+          "bullets": ["Feature parity checks compare serving-time feature values with the notebook implementation.", "Docker smoke tests exercise service health and recommendation requests.", "Locust measures response time and request failures under concurrent load."]
+        },
+        {
+          "title": "Scope & limitations",
+          "text": "This is a single-node, multi-replica production-style system, not a multi-machine production cluster. The benchmark results reflect the tested local hardware and workload, and should not be interpreted as a production capacity guarantee. New-item candidate recall is lower than repeat-item recall, leaving room for retrieval improvements."
+        }
+      ]
+    }
+  ],
+  "source_note": ""
 }

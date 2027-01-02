@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {existsSync,readFileSync} from "node:fs";
+import {project,featuredProjects} from "../lib/content.mjs";
+test("Approved distributed ML flash card is published with the existing projects",()=>{
+ const p=project("distributed-ml");
+ assert.ok(p);
+ assert.deepEqual(featuredProjects().map(x=>x.slug).slice(0,4),["readnext","adaptive-asset-allocation","productpulse","distributed-ml"]);
+ assert.equal(p.title,"Distributed ML Inference & Ranking");
+ assert.equal(p.category,"ML Systems Engineering · Distributed Computing");
+ assert.equal(p.card_description,"End-to-end recommendation system built to simulate a production ML serving environment.");
+ assert.deepEqual(p.card_tags,["Hybrid Retrieval","Learning to Rank","Distributed Inference","Redis Caching","Load Testing","CI Pipeline"]);
+ assert.ok(!p.card_metrics?.length);
+ assert.ok(existsSync("public"+p.thumbnail));
+ assert.equal(p.repo_url,"https://github.com/noopur-chowdhary/distributed-ml-inference-ranking");
+ assert.equal(p.dashboard_url,null);
+ assert.equal(p.live_demo_url,null);
+});
+test("Distributed ML dashboard uses separate recorded retrieval, ranking and serving measurements",()=>{
+ const p=project("distributed-ml"),b=p.benchmark;
+ assert.equal(b.ranking.find(x=>x.label==="NDCG@10").value,0.9616);
+ assert.equal(b.retrieval.find(x=>x.label==="Raw Recall@200").value,0.7413);
+ assert.equal(b.total_inference_ms,7.90);
+ assert.equal(b.scaling.find(x=>x.replicas===2).throughput,150.68);
+ assert.equal(b.load.find(x=>x.label==="Overall").requests,8522);
+ assert.equal(b.cache_hit_rate,82.8);
+ assert.ok(p.tabs[0].sections.some(s=>s.title==="Scope & limitations"&&s.text.includes("single-node")));
+ const page=readFileSync("components/DistributedProject.jsx","utf8");
+ assert.match(page,/Interactive Dashboard/);
+ assert.doesNotMatch(page,/fetch\(/);
+ const css=readFileSync("app/globals.css","utf8");
+ assert.match(css,/DISTRIBUTED-ML-PORTFOLIO-UPDATE/);
+ assert.match(css,/height:clamp\(230px,17vw,250px\)/);
+ assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(readFileSync("app/projects/[slug]/page.jsx","utf8"),/p.slug==="distributed-ml"/);
+});

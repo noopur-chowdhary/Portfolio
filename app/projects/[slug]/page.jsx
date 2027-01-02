@@ -3,6 +3,8 @@ import {notFound} from "next/navigation";
 import {project,projects,externalUrl,streamlitUrl,readnextIntegrations,adaptiveIntegrations} from "../../../lib/content.mjs";
 import CaseStudy from "../../../components/CaseStudy";
 import ProductPulseProject from "../../../components/ProductPulseProject";
+import DistributedProject from "../../../components/DistributedProject";
+
 import AdaptiveProject from "../../../components/AdaptiveProject";
 
 export function generateStaticParams(){return projects().map(p=>({slug:p.slug}))}
@@ -23,6 +25,8 @@ export default async function ProjectPage({params}){
   const integrations=readnext?readnextIntegrations(p):adaptive?adaptiveIntegrations(p):[];
   if(adaptive)return <AdaptiveProject project={p} integrations={integrations} repo={repo} repoIcon={<GitHubIcon/>}/>;
   if(p.slug==="productpulse")return <ProductPulseProject project={p} repo={repo} repoIcon={<GitHubIcon/>} dashboard={externalUrl(p.dashboard_url)}/>;
+  if(p.slug==="distributed-ml")return <DistributedProject project={p} repo={repo} repoIcon={<GitHubIcon/>}/>;
+
   return <main id="main" className={"wrap detail-page"+(readnext?" readnext-page":adaptive?" adaptive-page":"")}>
     <Link href="/projects" className="back-link">← All projects</Link>
     <section className="detail-hero">
